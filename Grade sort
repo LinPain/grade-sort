@@ -1,0 +1,380 @@
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.InputMismatchException;
+import java.util.List;
+import java.util.Scanner;
+import java.util.HashMap;
+
+// --- Student Data Structure ---
+class Student implements Comparable<Student> {
+    private String id;
+    private String name;
+    private double score;
+    private String academicRank; // Academic rank
+
+    public Student(String id, String name, double score) {
+        this.id = id;
+        this.name = name;
+        this.score = score;
+        this.academicRank = calculateAcademicRank(score);
+    }
+
+    // Getters
+    public String getId() { return id; }
+    public String getName() { return name; }
+    public double getScore() { return score; }
+    public String getAcademicRank() { return academicRank; }
+
+    // Setters (allow modification)
+    public void setName(String name) { this.name = name; }
+    public void setScore(double score) {
+        this.score = score;
+        this.academicRank = calculateAcademicRank(score); // Update rank when score changes
+    }
+
+    // Method to calculate academic rank
+    private String calculateAcademicRank(double score) {
+        if (score >= 9.0) {
+            return "Excellent";
+        } else if (score >= 8.0) {
+            return "Very Good";
+        } else if (score >= 6.5) {
+            return "Good";
+        } else if (score >= 5.0) {
+            return "Average";
+        } else {
+            return "Fail";
+        }
+    }
+
+    @Override
+    public String toString() {
+        return "ID: " + id + ", Name: " + name + ", Score: " + score + ", Rank: " + academicRank;
+    }
+
+    // For default sorting by ID (if using Collections.sort or Merge Sort)
+    @Override
+    public int compareTo(Student other) {
+        return this.id.compareTo(other.id);
+    }
+}
+
+// --- Student Management System ---
+class StudentManagementSystem {
+    private List<Student> students; // List of students using ArrayList
+    private HashMap<String, Student> studentMap; // HashMap for quick ID lookup
+    private Scanner scanner;
+
+    public StudentManagementSystem() {
+        students = new ArrayList<>();
+        studentMap = new HashMap<>();
+        scanner = new Scanner(System.in);
+    }
+
+    // --- 1. Add Student ---
+    public void addStudent() {
+        System.out.println("\n--- Add New Student ---");
+        System.out.print("Enter Student ID: ");
+        String id = scanner.nextLine();
+
+        if (studentMap.containsKey(id)) { // Check for duplicate ID
+            System.err.println("Error: Student with ID " + id + " already exists. Please use a unique ID.");
+            return;
+        }
+
+        System.out.print("Enter Student Name: ");
+        String name = scanner.nextLine();
+
+        double score = -1;
+        boolean validScore = false;
+        while (!validScore) {
+            try {
+                System.out.print("Enter Student Score (0-10): ");
+                score = scanner.nextDouble();
+                if (score >= 0 && score <= 10) {
+                    validScore = true;
+                } else {
+                    System.err.println("Error: Score must be between 0 and 10.");
+                }
+            } catch (InputMismatchException e) {
+                System.err.println("Invalid input. Please enter a numeric score.");
+                scanner.next(); // Clear invalid input
+            } finally {
+                scanner.nextLine(); // Consume newline character
+            }
+        }
+
+        Student newStudent = new Student(id, name, score);
+        students.add(newStudent);
+        studentMap.put(id, newStudent); // Add to HashMap
+        System.out.println("Student added successfully!");
+        System.out.println(newStudent);
+    }
+
+    // --- 2. Update Student Information ---
+    public void updateStudent() {
+        System.out.println("\n--- Update Student Information ---");
+        System.out.print("Enter Student ID to update: ");
+        String id = scanner.nextLine();
+
+        Student studentToUpdate = studentMap.get(id); // Find using HashMap
+        if (studentToUpdate == null) { // Data not found
+            System.err.println("Error: Student with ID " + id + " not found.");
+            return;
+        }
+
+        System.out.println("Found Student: " + studentToUpdate);
+        System.out.print("Enter new Name (leave blank to keep current: '" + studentToUpdate.getName() + "'): ");
+        String newName = scanner.nextLine();
+        if (!newName.isEmpty()) {
+            studentToUpdate.setName(newName);
+        }
+
+        double newScore = -1;
+        boolean scoreChanged = false;
+        System.out.print("Enter new Score (leave blank to keep current: '" + studentToUpdate.getScore() + "'): ");
+        String scoreInput = scanner.nextLine();
+        if (!scoreInput.isEmpty()) {
+            try {
+                newScore = Double.parseDouble(scoreInput);
+                if (newScore >= 0 && newScore <= 10) {
+                    studentToUpdate.setScore(newScore);
+                    scoreChanged = true;
+                } else {
+                    System.err.println("Error: New score must be between 0 and 10. Score not updated.");
+                }
+            } catch (NumberFormatException e) {
+                System.err.println("Invalid input for score. Score not updated.");
+            }
+        }
+
+        System.out.println("Student updated successfully!");
+        System.out.println(studentToUpdate);
+    }
+
+    // --- 3. Delete Student ---
+    public void deleteStudent() {
+        System.out.println("\n--- Delete Student ---");
+        System.out.print("Enter Student ID to delete: ");
+        String id = scanner.nextLine();
+
+        Student studentToRemove = studentMap.get(id); // Find using HashMap
+        if (studentToRemove == null) {
+            System.err.println("Error: Student with ID " + id + " not found.");
+            return;
+        }
+
+        students.remove(studentToRemove); // Remove from ArrayList
+        studentMap.remove(id); // Remove from HashMap
+        System.out.println("Student with ID " + id + " deleted successfully!");
+    }
+
+    // --- 4. Binary Search by ID (after sorting) ---
+    public Student binarySearchById(String id) {
+        // Ensure the list is sorted before performing binary search.
+        // For efficient binary search, the 'students' list needs to be sorted by ID.
+        // However, re-sorting every time a search is performed would be costly.
+        // With HashMap, ID lookup is O(1) on average and doesn't require pre-sorting.
+        // Since P4 specifically mentions Binary Search, we'll demonstrate it here,
+        // but in a real-world scenario for ID lookup, HashMap is generally preferred.
+
+        // To demo Binary Search, we will sort the 'students' list by ID.
+        // This should ideally be done once or when the list significantly changes.
+        // Alternatively, the list could be kept sorted during add/delete operations (more complex).
+
+        // Assume 'students' has been sorted by ID (e.g., after calling sortStudentsById())
+        int low = 0;
+        int high = students.size() - 1;
+
+        while (low <= high) {
+            int mid = low + (high - low) / 2;
+            Student midStudent = students.get(mid);
+            int cmp = midStudent.getId().compareTo(id);
+
+            if (cmp < 0) {
+                low = mid + 1;
+            } else if (cmp > 0) {
+                high = mid - 1;
+            } else {
+                return midStudent; // Found
+            }
+        }
+        return null; // Not found
+    }
+
+    public void searchStudent() {
+        System.out.println("\n--- Search Student ---");
+        System.out.print("Enter Student ID to search: ");
+        String id = scanner.nextLine();
+
+        // Using HashMap for quick lookup
+        Student foundStudent = studentMap.get(id);
+
+        // If you want to demonstrate Binary Search, you could use:
+        // sortStudentsById(); // Sort before searching
+        // Student foundStudent = binarySearchById(id);
+
+        if (foundStudent != null) {
+            System.out.println("Student found: " + foundStudent);
+        } else {
+            System.err.println("Error: Student with ID " + id + " not found.");
+        }
+    }
+
+    // --- 5. Merge Sort Implementation (by score or name) ---
+    public void sortStudentsByScore() {
+        System.out.println("\n--- Sorting Students by Score (Descending) ---");
+        mergeSort(students, new ScoreComparator());
+        displayAllStudents();
+    }
+
+    public void sortStudentsByName() {
+        System.out.println("\n--- Sorting Students by Name (Ascending) ---");
+        mergeSort(students, new NameComparator());
+        displayAllStudents();
+    }
+
+    public void sortStudentsById() {
+        System.out.println("\n--- Sorting Students by ID (Ascending) ---");
+        // Can use Collections.sort(students) as Student implements Comparable
+        // Or use Merge Sort with IDComparator
+        mergeSort(students, new IDComparator());
+        displayAllStudents();
+    }
+
+    // --- Merge Sort Logic ---
+    private <T> void mergeSort(List<T> list, Comparator<T> comparator) {
+        if (list == null || list.size() <= 1) {
+            return;
+        }
+        int mid = list.size() / 2;
+        List<T> left = new ArrayList<>(list.subList(0, mid));
+        List<T> right = new ArrayList<>(list.subList(mid, list.size()));
+
+        mergeSort(left, comparator);
+        mergeSort(right, comparator);
+
+        merge(list, left, right, comparator);
+    }
+
+    private <T> void merge(List<T> result, List<T> left, List<T> right, Comparator<T> comparator) {
+        int i = 0, j = 0, k = 0;
+        while (i < left.size() && j < right.size()) {
+            if (comparator.compare(left.get(i), right.get(j)) <= 0) { // left <= right
+                result.set(k++, left.get(i++));
+            } else {
+                result.set(k++, right.get(j++));
+            }
+        }
+        while (i < left.size()) {
+            result.set(k++, left.get(i++));
+        }
+        while (j < right.size()) {
+            result.set(k++, right.get(j++));
+        }
+    }
+
+    // --- Comparators for Merge Sort ---
+    private class ScoreComparator implements Comparator<Student> {
+        @Override
+        public int compare(Student s1, Student s2) {
+            // Sort in descending order by score
+            return Double.compare(s2.getScore(), s1.getScore());
+        }
+    }
+
+    private class NameComparator implements Comparator<Student> {
+        @Override
+        public int compare(Student s1, Student s2) {
+            // Sort in ascending order by name
+            return s1.getName().compareToIgnoreCase(s2.getName());
+        }
+    }
+
+    private class IDComparator implements Comparator<Student> {
+        @Override
+        public int compare(Student s1, Student s2) {
+            // Sort in ascending order by ID
+            return s1.getId().compareTo(s2.getId());
+        }
+    }
+
+    // --- 6. Display all students ---
+    public void displayAllStudents() {
+        System.out.println("\n--- Current Student List ---");
+        if (students.isEmpty()) {
+            System.out.println("No students in the list.");
+            return;
+        }
+        for (Student student : students) {
+            System.out.println(student);
+        }
+    }
+
+    public void displayMenu() {
+        System.out.println("\n--- Student Management System Menu ---");
+        System.out.println("1. Add New Student");
+        System.out.println("2. Update Student Information");
+        System.out.println("3. Delete Student");
+        System.out.println("4. Search Student by ID");
+        System.out.println("5. Sort Students by Score (Descending)");
+        System.out.println("6. Sort Students by Name (Ascending)");
+        System.out.println("7. Sort Students by ID (Ascending)");
+        System.out.println("8. Display All Students");
+        System.out.println("0. Exit");
+        System.out.print("Enter your choice: ");
+    }
+
+    public void run() {
+        int choice;
+        do {
+            displayMenu();
+            try {
+                choice = scanner.nextInt();
+                scanner.nextLine(); // Consume newline
+                switch (choice) {
+                    case 1:
+                        addStudent();
+                        break;
+                    case 2:
+                        updateStudent();
+                        break;
+                    case 3:
+                        deleteStudent();
+                        break;
+                    case 4:
+                        searchStudent();
+                        break;
+                    case 5:
+                        sortStudentsByScore();
+                        break;
+                    case 6:
+                        sortStudentsByName();
+                        break;
+                    case 7:
+                        sortStudentsById();
+                        break;
+                    case 8:
+                        displayAllStudents();
+                        break;
+                    case 0:
+                        System.out.println("Exiting Student Management System. Goodbye!");
+                        break;
+                    default:
+                        System.err.println("Invalid choice. Please try again.");
+                }
+            } catch (InputMismatchException e) {
+                System.err.println("Invalid input. Please enter a number.");
+                scanner.nextLine(); // Consume the invalid input
+                choice = -1; // Reset choice to keep loop running
+            }
+        } while (choice != 0);
+        scanner.close();
+    }
+
+    public static void main(String[] args) {
+        StudentManagementSystem system = new StudentManagementSystem();
+        system.run();
+    }
+}
